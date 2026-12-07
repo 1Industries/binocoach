@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACE — Trail Training</title>
+<style>
+:root {
+  --bg:#101014; --panel:#19191f; --panel2:#202027;
+  --text:#f4f3f8; --muted:#92919e;
+  --purple:#a58bff; --green:#8de0b0;
+  --border:#303039; --orange:#ffbd75;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button{font:inherit;cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:28px 22px 70px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:38px}
+.logo{font-size:23px;font-weight:900;letter-spacing:4px}
+.logo span{color:var(--purple)}
+.header-tag{color:var(--muted);font-size:12px;letter-spacing:1px}
+.hero{
+  padding:30px;border:1px solid var(--border);border-radius:22px;
+  background:linear-gradient(125deg,#282139,#191820 65%);
+  position:relative;overflow:hidden;
+}
+.hero:after{
+  content:"";position:absolute;width:270px;height:270px;
+  border:1px solid #a58bff30;border-radius:50%;
+  right:-80px;top:-130px;box-shadow:0 0 0 35px #a58bff08,0 0 0 70px #a58bff06;
+}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--purple);font-weight:800}
+h1{font-size:clamp(29px,5vw,46px);margin:13px 0 8px;letter-spacing:-1.5px}
+.subtitle{color:#c3bfce;font-size:14px}
+.hero-stats{display:flex;gap:40px;margin-top:30px;flex-wrap:wrap}
+.stat strong{display:block;font-size:25px}
+.stat small{color:var(--muted);font-size:11px}
+.progress-wrap{margin-top:27px;max-width:600px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:9px}
+.track{height:7px;background:#ffffff19;border-radius:10px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--purple);border-radius:10px;transition:width .3s}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:35px 0 17px}
+h2{font-size:19px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.metric{background:var(--panel);padding:19px;border-radius:15px;border:1px solid var(--border)}
+.metric strong{font-size:25px;display:block;margin:9px 0 4px}
+.metric small{color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:7px}
+.tab{
+  border:1px solid var(--border);background:var(--panel);color:var(--muted);
+  border-radius:10px;padding:12px 15px;white-space:nowrap;font-size:12px;
+}
+.tab.active{background:#33294e;color:white;border-color:var(--purple)}
+.week-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;margin-top:13px}
+.week-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.week-top h3{margin:0 0 5px;font-size:17px}
+.phase{font-size:10px;color:var(--purple);letter-spacing:1px;font-weight:800}
+.week-total{text-align:right}
+.week-total strong{font-size:22px;display:block}
+.sessions{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:20px}
+.session{
+  background:var(--panel2);border:1px solid var(--border);border-radius:13px;
+  padding:15px;min-width:0;cursor:pointer;transition:.2s;
+}
+.session:hover{border-color:var(--purple);transform:translateY(-2px)}
+.session.open{border-color:var(--purple)}
+.session.done{border-color:#579d78;background:#1a2922}
+.session-top{display:flex;justify-content:space-between;align-items:center}
+.session-icon{font-size:19px}
+.check{font-size:15px;color:var(--green);white-space:nowrap}
+.check .note{color:var(--purple);margin-left:6px}
+.session h4{font-size:13px;margin:13px 0 6px}
+.session p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+.session-distance{font-size:20px;font-weight:800;margin-top:14px}
+.session-date{font-size:10px;color:var(--muted);margin-top:7px}
+.details{
+ display:none;margin-top:15px;background:#25242e;padding:20px;
+ border-radius:13px;border:1px solid var(--border)
+}
+.details.open{display:block}
+.details h4{margin:0 0 10px}
+.details p{color:#c5c2ce;font-size:13px;line-height:1.7}
+.detail-action{
+ border:1px solid var(--purple);background:#302747;color:white;
+ padding:10px 14px;border-radius:9px;font-size:12px;margin-top:8px
+}
+.detail-action.done{background:#244431;border-color:#579d78}
+
+/* Debrief */
+.debrief{margin-top:22px;padding-top:20px;border-top:1px solid var(--border)}
+.debrief h5{margin:0 0 14px;font-size:14px}
+.field-label{display:block;font-size:12px;color:var(--muted);margin:14px 0 8px}
+.feels{display:flex;gap:8px;flex-wrap:wrap}
+.feel{
+ background:var(--panel2);border:1px solid var(--border);color:var(--text);
+ border-radius:10px;padding:9px 13px;font-size:12px;
+}
+.feel:hover{border-color:var(--purple)}
+.feel.on{background:#33294e;border-color:var(--purple)}
+.rpe-row{display:flex;align-items:center;gap:14px;max-width:420px}
+.rpe-row input{flex:1;accent-color:var(--purple)}
+.rpe-row output{min-width:46px;text-align:right;font-weight:800}
+textarea{
+ width:100%;min-height:120px;resize:vertical;background:var(--panel2);color:var(--text);
+ border:1px solid var(--border);border-radius:10px;padding:13px;
+ font:inherit;font-size:13px;line-height:1.6;
+}
+textarea:focus,.feel:focus-visible,.detail-action:focus-visible,.tab:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.saved{font-size:11px;color:var(--muted);margin-top:8px;min-height:15px}
+
+/* Carnet */
+.journal{display:grid;gap:10px}
+.entry{
+ background:var(--panel);border:1px solid var(--border);border-radius:13px;
+ padding:16px 18px;cursor:pointer;transition:.2s;
+}
+.entry:hover{border-color:var(--purple)}
+.entry-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.entry-top strong{font-size:14px}
+.entry-meta{font-size:11px;color:var(--muted)}
+.entry p{margin:10px 0 0;font-size:13px;line-height:1.6;color:#c5c2ce;white-space:pre-wrap}
+.empty{background:var(--panel);border:1px dashed var(--border);border-radius:13px;padding:20px;color:var(--muted);font-size:13px}
+
+.tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.tool{background:var(--panel);border:1px solid var(--border);color:var(--muted);border-radius:9px;padding:9px 14px;font-size:12px}
+.tool:hover{color:var(--text);border-color:var(--purple)}
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
+@media(max-width:650px){
+ .app{padding:20px 14px 50px}
+ .hero{padding:22px}
+ .hero-stats{gap:22px}
+ .dashboard{grid-template-columns:1fr 1fr}
+ .sessions{grid-template-columns:1fr}
+ .session{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:10px}
+ .session h4{margin:0 0 5px}
+ .session-distance{margin:0}
+ .session-date{grid-column:2}
+ .session-top{display:contents}
+ .session-icon{grid-column:1;grid-row:1}
+ .check{grid-column:3;grid-row:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">B<span>I</span>NO.</div>
+  <div class="header-tag">TRAIL DU CAILLOU</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">YOUR NEXT CHALLENGE</div>
+  <h1>23 KM TRAIL</h1>
+  <div class="subtitle">31 JANVIER 2027 · 300 M D+ · OBJECTIF 2H</div>
+  <div class="hero-stats">
+    <div class="stat"><strong>8</strong><small>SEMAINES</small></div>
+    <div class="stat"><strong>3</strong><small>SÉANCES / SEMAINE</small></div>
+    <div class="stat"><strong>15 km</strong><small>BASE HEBDOMADAIRE</small></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progression du programme</span><strong id="percent">0 %</strong></div>
+    <div class="track"><div class="fill" id="progress"></div></div>
+  </div>
+</section>
+
+<div class="section-head"><h2>Ton tableau de bord</h2><span class="muted">OBJECTIF 31.01.27</span></div>
+<div class="dashboard">
+ <div class="metric"><span class="muted">Séances réalisées</span><strong id="completed">0 / 24</strong><small>Sur l'ensemble du plan</small></div>
+ <div class="metric"><span class="muted">Kilomètres validés</span><strong id="kilometers">0 km</strong><small>Course à pied</small></div>
+ <div class="metric"><span class="muted">Debriefs rédigés</span><strong id="debriefCount">0</strong><small>Séances commentées</small></div>
+ <div class="metric"><span class="muted">Effort perçu moyen</span><strong id="avgRpe">–</strong><small>Sur 10, toutes séances</small></div>
+</div>
+
+<div class="section-head">
+ <h2>Ton programme</h2><span class="muted">8 SEMAINES</span>
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="week-content"></div>
+
+<div class="section-head">
+ <h2>Carnet de séances</h2><span class="muted">TES DEBRIEFS</span>
+</div>
+<div class="journal" id="journal"></div>
+
+<div class="tools">
+ <button class="tool" onclick="exportData()">Exporter mes données</button>
+ <button class="tool" onclick="document.getElementById('importFile').click()">Importer une sauvegarde</button>
+ <input type="file" id="importFile" accept="application/json" hidden onchange="importData(this)">
+</div>
+
+<div class="footer">
+ PACE TRAINING · PLAN PERSONNALISÉ · TRAIL 23 KM
+ <br><br>Écoute tes sensations. La régularité prime sur le volume.
+</div>
+</div>
+
+<script>
+const weeks = [
+{
+  title:"Reprise structurée", dates:"8 – 13 décembre", phase:"BASE",
+  sessions:[
+  ["Endurance fondamentale",6,"Facile · RPE 2-3/10","Mardi 8 déc.","35-40 min","Courir en aisance respiratoire. Rester facile, sans chercher à accélérer."],
+  ["Seuil contrôlé",7,"3 × 5 min au seuil · récup. 2 min","Jeudi 10 déc.","45-50 min","15 min d'échauffement, 3 × 5 min à 4'35–4'50/km si le terrain est plat et les sensations bonnes, récupération 2 min en trot, puis retour au calme. Effort contrôlé."],
+  ["Sortie longue",10,"Endurance facile","Dimanche 13 déc.","1h05-1h15","Terrain mixte ou chemins. Rester facile du début à la fin."]
+ ]},
+{
+  title:"Développement de l'endurance",dates:"14 – 20 décembre",phase:"BUILD",
+  sessions:[
+  ["Endurance fondamentale",6,"Facile · RPE 2-3/10","Mardi 15 déc.","35-45 min","Allure confortable, conversation possible."],
+  ["Côtes",7,"8 × 45 s en côte","Jeudi 17 déc.","45-50 min","Échauffement progressif, 8 × 45 s en montée à effort soutenu mais maîtrisé, récupération en redescendant. Ne pas sprinter."],
+  ["Sortie longue",12,"Endurance vallonnée","Dimanche 20 déc.","1h15-1h30","Chemins si possible, quelques côtes. Si la sortie dépasse 1h15, tester 30–45 g de glucides par heure."]
+ ]},
+{
+  title:"Consolidation",dates:"21 – 27 décembre",phase:"BUILD",
+  sessions:[
+  ["Endurance fondamentale",7,"Facile","Mardi 22 déc.","40-45 min","Respiration facile, terrain libre. Ajouter 5 accélérations progressives de 15 s si les jambes sont bonnes."],
+  ["Seuil contrôlé",8,"3 × 8 min · récup. 2 min","Jeudi 24 déc.","50-55 min","Échauffement, 3 × 8 min à effort soutenu et régulier (repère plat : 4'35–4'50/km), récupération 2 min en trot, retour au calme."],
+  ["Sortie longue",13,"Terrain vallonné · 150–200 m D+ si possible","Dimanche 27 déc.","1h25-1h40","Sur chemins, travailler les montées sans forcer et les descentes en contrôle."]
+ ]},
+{
+  title:"Assimilation",dates:"28 décembre – 3 janvier",phase:"RECOVERY",
+  sessions:[
+  ["Endurance fondamentale",6,"Très facile","Mardi 29 déc.","35-40 min","Séance de récupération, très confortable."],
+  ["Endurance active",7,"2 × 8 min soutenues · récup. 3 min","Jeudi 31 déc.","45-50 min","Rester sous le seuil : effort soutenu mais confortable. Ne pas transformer cette séance en test."],
+  ["Sortie longue",10,"Facile · terrain souple","Dimanche 3 janv.","1h05-1h15","Sortie relâchée, sans chercher le dénivelé. Priorité à la récupération."]
+ ]},
+{
+  title:"Développement spécifique",dates:"4 – 10 janvier",phase:"BUILD",
+  sessions:[
+  ["Endurance fondamentale",7,"Facile","Mardi 5 janv.","40-45 min","Courir en aisance respiratoire."],
+  ["Seuil contrôlé",8,"4 × 6 min · récup. 2 min","Jeudi 7 janv.","50-55 min","Échauffement, 4 × 6 min au seuil contrôlé, récupération 2 min en trot, retour au calme. Garder une répétition en réserve."],
+  ["Sortie longue",14,"Chemins · 150–250 m D+ si possible","Dimanche 10 janv.","1h35-1h50","Sortie clé progressive. Rester majoritairement facile et tester le ravitaillement."]
+ ]},
+{
+  title:"Semaine clé",dates:"11 – 17 janvier",phase:"PEAK",
+  sessions:[
+  ["Endurance fondamentale",7,"Facile","Mardi 12 janv.","40-45 min","Conserver de la fraîcheur, sans accélérer."],
+  ["Spécifique trail",8,"3 × 8 min à effort course · récup. 3 min","Jeudi 14 janv.","50-55 min","Sur terrain roulant ou vallonné, reproduire l'effort soutenu visé en course. En côte, piloter à l'effort plutôt qu'à l'allure."],
+  ["Sortie longue",15,"Terrain de course · 200–300 m D+ si possible","Dimanche 17 janv.","1h40-1h55","Sortie la plus longue du plan. Chemins, côtes et descentes maîtrisées. Tester chaussures, alimentation et hydratation. Ne pas finir à bloc."]
+ ]},
+{
+  title:"Affûtage",dates:"18 – 24 janvier",phase:"TAPER",
+  sessions:[
+  ["Endurance fondamentale",6,"Facile","Mardi 19 janv.","35-40 min","Séance facile, jambes fraîches."],
+  ["Rappel spécifique",7,"3 × 4 min à effort course · récup. 2 min","Jeudi 21 janv.","40-45 min","Effort soutenu mais maîtrisé, sans accumuler de fatigue."],
+  ["Sortie longue réduite",9,"Facile","Dimanche 24 janv.","55-65 min","Ne pas prolonger. Préserver la fraîcheur pour la course."]
+ ]},
+{
+  title:"Semaine de course",dates:"25 – 31 janvier",phase:"RACE",
+  sessions:[
+  ["Footing léger",5,"Très facile + 4 lignes droites","Mardi 26 janv.","30-35 min","Courir relâché puis 4 accélérations progressives de 15 s, récupération complète."],
+  ["Activation",4,"3 × 1 min à effort course","Jeudi 28 janv.","20-25 min","Footing très facile avec 3 × 1 min à effort course, récupération 2 min. Terminer frais."],
+  ["COMPÉTITION",23,"300 m D+ · Objectif ambitieux : sub-2 h","Dimanche 31 janv.","Objectif : 1h59–2h05 selon les sensations","Départ maîtrisé (RPE 5–6/10), gérer les montées à l'effort, relancer progressivement sur le roulant. Après 17 km, accélérer seulement si tu as encore de la réserve."]
+ ]}
+];
+
+const FEELS=[[1,"😣 Dur"],[2,"😕 Moyen"],[3,"🙂 Bien"],[4,"😄 Excellent"]];
+const FEEL_LABEL={1:"Dur",2:"Moyen",3:"Bien",4:"Excellent"};
+
+function load(k){
+ try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}
+}
+function store(k,v){
+ try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}
+}
+
+let activeWeek=0;
+function validSessionKey(key){return typeof key==="string"&&/^([0-7])-([0-2])$/.test(key)}
+let done=sanitizeDone(load("paceDone"));
+let debriefs=sanitizeDebriefs(load("paceDebriefs"));   // clé "semaine-séance" -> {feel, rpe, comment, ts}
+let selected=null;
+
+let commentTimer;
+let pendingCommentSave=null;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hasDebrief=d=>!!d&&(!!d.comment||!!d.feel||!!d.rpe);
+const fmtDate=ts=>new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+
+function sanitizeDone(value){
+ const clean={};
+ if(!value||typeof value!=="object"||Array.isArray(value)) return clean;
+ Object.entries(value).forEach(([key,done])=>{if(validSessionKey(key)&&done===true) clean[key]=true});
+ return clean;
+}
+function sanitizeDebriefs(value){
+ const clean={};
+ if(!value||typeof value!=="object"||Array.isArray(value)) return clean;
+ Object.entries(value).forEach(([key,d])=>{
+  if(!validSessionKey(key)||!d||typeof d!=="object"||Array.isArray(d)) return;
+  const feel=Number.isInteger(d.feel)&&d.feel>=1&&d.feel<=4?d.feel:0;
+  const rpe=Number.isInteger(d.rpe)&&d.rpe>=1&&d.rpe<=10?d.rpe:0;
+  const comment=typeof d.comment==="string"?d.comment.trim().slice(0,5000):"";
+  const ts=typeof d.ts==="number"&&Number.isFinite(d.ts)&&d.ts>0?d.ts:Date.now();
+  const normalized={feel,rpe,comment,ts};
+  if(normalized.comment||normalized.feel||normalized.rpe) clean[key]=normalized;
+ });
+ return clean;
+}
+
+function updateStats(){
+ const total=24;
+ let count=0,km=0;
+ weeks.forEach((w,i)=>w.sessions.forEach((s,j)=>{
+   if(done[i+"-"+j]===true){count++;km+=s[1];}
+ }));
+ const ds=Object.values(debriefs).filter(hasDebrief);
+ const rpes=ds.map(d=>d.rpe).filter(rpe=>Number.isInteger(rpe)&&rpe>=1&&rpe<=10);
+ document.getElementById("completed").textContent=count+" / "+total;
+ document.getElementById("kilometers").textContent=km+" km";
+ document.getElementById("percent").textContent=Math.round(count/total*100)+" %";
+ document.getElementById("progress").style.width=(count/total*100)+"%";
+ document.getElementById("debriefCount").textContent=ds.length;
+ document.getElementById("avgRpe").textContent=rpes.length?(rpes.reduce((a,b)=>a+b,0)/rpes.length).toFixed(1):"–";
+}
+
+function renderTabs(){
+ document.getElementById("tabs").innerHTML=weeks.map((w,i)=>
+ `<button class="tab ${i===activeWeek?'active':''}" role="tab" id="tab-${i}" aria-controls="week-content" aria-selected="${i===activeWeek?'true':'false'}" onclick="selectWeek(${i})">S${i+1}</button>`
+ ).join("");
+}
+function selectWeek(i){flushPendingComment();activeWeek=i;selected=null;renderTabs();renderWeek()}
+
+function renderWeek(){
+ const w=weeks[activeWeek];
+ let weekKm=w.sessions.reduce((a,s)=>a+s[1],0);
+ let html=`<div class="week-card" role="tabpanel" aria-labelledby="tab-${activeWeek}">
+ <div class="week-top">
+ <div><div class="phase">${w.phase}</div><h3>${w.title}</h3><span class="muted">${w.dates}</span></div>
+ <div class="week-total"><strong>${weekKm} km</strong><span class="muted">Volume prévu*</span></div>
+ </div>
+ <div class="sessions">`;
+ w.sessions.forEach((s,j)=>{
+  let key=activeWeek+"-"+j, isDone=!!done[key];
+  let icons=["◉","ϟ","⌁"];
+  html+=`<div class="session ${isDone?'done':''} ${selected===j?'open':''}" onclick="toggleDetails(${j})">
+   <div class="session-top"><span class="session-icon">${icons[j]}</span><span class="check">${isDone?'✓':''}${hasDebrief(debriefs[key])?'<span class="note" title="Debrief rédigé">✎</span>':''}</span></div>
+   <div><h4>${s[0]}</h4><p>${s[2]}</p><div class="session-date">${s[3]}</div></div>
+   <div class="session-distance">${s[1]} km</div>
+  </div>`;
+ });
+ html+=`</div>`;
+ if(selected!==null){
+ let s=w.sessions[selected],key=activeWeek+"-"+selected;
+ let d=debriefs[key]||{};
+ html+=`<div class="details open">
+ <h4>${s[0]} · ${s[1]} km</h4>
+ <p><b>${s[2]}</b><br>Durée indicative : ${s[4]}<br><br>${s[5]}</p>
+ <button class="detail-action ${done[key]?'done':''}" onclick="markDone(event,${selected})">
+ ${done[key]?'✓ Séance terminée — annuler':'Marquer comme terminée'}
+ </button>
+
+ <div class="debrief" onclick="event.stopPropagation()">
+  <h5>Debrief de la séance</h5>
+  <span class="field-label">Ressenti global</span>
+  <div class="feels">${FEELS.map(([n,l])=>`<button class="feel ${d.feel===n?'on':''}" data-n="${n}" onclick="setFeel('${key}',${n},this)">${l}</button>`).join("")}</div>
+  <label class="field-label" for="rpe">Effort perçu (RPE, de 1 à 10)</label>
+  <div class="rpe-row">
+   <input type="range" id="rpe" min="1" max="10" value="${d.rpe||5}" oninput="setRpe('${key}',this)">
+   <output id="rpeOut">${d.rpe?d.rpe+" / 10":"–"}</output>
+  </div>
+  <label class="field-label" for="comment">Commentaire</label>
+  <textarea id="comment" placeholder="Sensations, jambes, respiration, météo, terrain, douleurs, nutrition… ce que tu referais ou changerais." oninput="setComment('${key}',this.value)">${esc(d.comment||"")}</textarea>
+  <div class="saved" id="saved">${d.ts?"Enregistré le "+fmtDate(d.ts):""}</div>
+ </div>
+ </div>`;
+ }
+ html+=`<p class="muted" style="margin:17px 0 0">* Volume incluant les trois séances. La semaine de course comprend les 23 km de compétition.</p></div>`;
+ document.getElementById("week-content").innerHTML=html;
+}
+
+/* --- Debrief : enregistrement sans re-render, pour ne pas perdre le focus --- */
+function saveDebrief(key,patch){
+ const d=Object.assign({},sanitizeDebriefs(debriefs)[key]||{},patch,{ts:Date.now()});
+ if(d.feel===undefined||d.feel===0) delete d.feel;
+ if(d.rpe===undefined||d.rpe===0) delete d.rpe;
+ d.comment=typeof d.comment==="string"?d.comment.trim().slice(0,5000):"";
+ if(!d.comment&&!d.feel&&!d.rpe) delete debriefs[key]; else debriefs[key]=d;
+ const ok=store("paceDebriefs",sanitizeDebriefs(debriefs));
+ const el=document.getElementById("saved");
+ if(el) el.textContent=ok?"Enregistré à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"Enregistrement impossible : stockage du navigateur indisponible.";
+ updateStats();renderJournal();
+}
+
+function setFeel(key,n,btn){
+ const same=(debriefs[key]||{}).feel===n;
+ btn.parentNode.querySelectorAll(".feel").forEach(b=>b.classList.remove("on"));
+ if(!same) btn.classList.add("on");
+ saveDebrief(key,{feel:same?0:n});
+}
+function setRpe(key,input){
+ document.getElementById("rpeOut").textContent=input.value+" / 10";
+ saveDebrief(key,{rpe:+input.value});
+}
+function setComment(key,v){
+ clearTimeout(commentTimer);
+ pendingCommentSave={key,value:v};
+ commentTimer=setTimeout(()=>{
+  if(pendingCommentSave?.key===key) saveDebrief(key,{comment:v.trim()?v:""});
+  pendingCommentSave=null;
+ },300);
+}
+function flushPendingComment(){
+ if(!pendingCommentSave) return;
+ clearTimeout(commentTimer);
+ const pending=pendingCommentSave;
+ pendingCommentSave=null;
+ saveDebrief(pending.key,{comment:pending.value.trim()?pending.value:""});
+}
+
+/* --- Carnet --- */
+function renderJournal(){
+ const items=[];
+ weeks.forEach((w,i)=>w.sessions.forEach((s,j)=>{
+  const d=debriefs[i+"-"+j];
+  if(hasDebrief(d)) items.push({i,j,s,d});
+ }));
+ const el=document.getElementById("journal");
+ if(!items.length){
+  el.innerHTML=`<div class="empty">Aucun debrief pour l'instant. Ouvre une séance dans le programme et note tes sensations après l'avoir courue.</div>`;
+  return;
+ }
+ el.innerHTML=items.reverse().map(({i,j,s,d})=>`
+  <div class="entry" onclick="goTo(${i},${j})">
+   <div class="entry-top"><strong>S${i+1} · ${s[0]} · ${s[1]} km</strong>
+   <span class="entry-meta">${s[3]}${d.feel?" · "+FEEL_LABEL[d.feel]:""}${d.rpe?" · RPE "+d.rpe+"/10":""}</span></div>
+   ${d.comment?`<p>${esc(d.comment)}</p>`:""}
+  </div>`).join("");
+}
+function goTo(i,j){
+ flushPendingComment();
+ activeWeek=i;selected=j;renderTabs();renderWeek();
+ document.getElementById("tabs").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function toggleDetails(j){
+ flushPendingComment();
+ selected=selected===j?null:j;
+ renderWeek();
+}
+function markDone(e,j){
+ e.stopPropagation();
+ let key=activeWeek+"-"+j;
+ done[key]=!done[key];
+ store("paceDone",done);
+ updateStats();renderWeek();
+}
+
+/* --- Sauvegarde manuelle (le stockage du navigateur peut être vidé) --- */
+function exportData(){
+ flushPendingComment();
+ done=sanitizeDone(done);debriefs=sanitizeDebriefs(debriefs);
+ const blob=new Blob([JSON.stringify({done,debriefs,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="pace-sauvegarde-"+new Date().toISOString().slice(0,10)+".json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importData(input){
+ const f=input.files[0];
+ if(!f) return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const data=JSON.parse(r.result);
+   if(typeof data!=="object"||data===null||Array.isArray(data)) throw 0;
+   if(!Object.prototype.hasOwnProperty.call(data,"done")||!Object.prototype.hasOwnProperty.call(data,"debriefs")) throw 0;
+   done=sanitizeDone(data.done);
+   debriefs=sanitizeDebriefs(data.debriefs);
+   if(!store("paceDone",done)||!store("paceDebriefs",debriefs)) throw 0;
+   updateStats();renderWeek();renderJournal();
+  }catch(e){alert("Fichier de sauvegarde invalide.");}
+  input.value="";
+ };
+ r.readAsText(f);
+}
+
+window.addEventListener("beforeunload",flushPendingComment);
+
+renderTabs();renderWeek();renderJournal();updateStats();
+</script>
+</body>
+</html>
